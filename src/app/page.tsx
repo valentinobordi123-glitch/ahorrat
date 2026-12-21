@@ -11,6 +11,8 @@ import {
   Heart,
 } from 'lucide-react';
 
+export const dynamic = 'force-dynamic';
+
 type Promo = {
   id: string;
   titulo: string;
@@ -25,16 +27,6 @@ type Promo = {
   link_o_ubicacion: string | null;
 };
 
-const DIAS_SEMANA = [
-  'domingo',
-  'lunes',
-  'martes',
-  'miercoles',
-  'jueves',
-  'viernes',
-  'sabado',
-];
-
 const STORAGE_KEY = 'ahorrat_favoritos';
 
 export default function Home() {
@@ -42,6 +34,7 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  const [diaHoy, setDiaHoy] = useState<string>('');
   const [soloHoy, setSoloHoy] = useState(true);
   const [soloFavoritos, setSoloFavoritos] = useState(false);
   const [bancoSeleccionado, setBancoSeleccionado] = useState('Todos');
@@ -51,9 +44,26 @@ export default function Home() {
   const [favoritos, setFavoritos] = useState<string[]>([]);
   const [favoritosCargados, setFavoritosCargados] = useState(false);
 
-  const diaHoy = useMemo(() => {
-    const indice = new Date().getDay();
-    return DIAS_SEMANA[indice];
+  // Calcular el día actual en el cliente (hora de Córdoba) para evitar error de prerender en Vercel
+  useEffect(() => {
+    const parteDia = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/Argentina/Cordoba',
+      weekday: 'short',
+    })
+      .format(new Date())
+      .toLowerCase();
+
+    const mapa: Record<string, string> = {
+      sun: 'domingo',
+      mon: 'lunes',
+      tue: 'martes',
+      wed: 'miercoles',
+      thu: 'jueves',
+      fri: 'viernes',
+      sat: 'sabado',
+    };
+
+    setDiaHoy(mapa[parteDia] || 'lunes');
   }, []);
 
   // Leer favoritos guardados al iniciar
@@ -63,7 +73,9 @@ export default function Home() {
       if (guardados) {
         const parsed = JSON.parse(guardados);
         if (Array.isArray(parsed)) {
-          setFavoritos(parsed.filter((item): item is string => typeof item === 'string'));
+          setFavoritos(
+            parsed.filter((item): item is string => typeof item === 'string')
+          );
         }
       }
     } catch {
@@ -127,7 +139,7 @@ export default function Home() {
     return promos.filter((promo) => {
       if (soloFavoritos && !favoritos.includes(promo.id)) return false;
 
-      if (soloHoy) {
+      if (soloHoy && diaHoy) {
         const diasNormalizados = promo.dias_validos.map((d) =>
           d
             .toLowerCase()
@@ -190,7 +202,7 @@ export default function Home() {
           <h2 className="text-lg font-bold text-slate-800">
             {soloFavoritos
               ? 'Tus promos guardadas'
-              : soloHoy
+              : soloHoy && diaHoy
               ? `Promos para hoy (${diaHoy})`
               : 'Todas las promos activas'}
           </h2>
@@ -224,7 +236,7 @@ export default function Home() {
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
-                {soloHoy ? `Hoy (${diaHoy})` : 'Todos los días'}
+                {soloHoy ? `Hoy${diaHoy ? ` (${diaHoy})` : ''}` : 'Todos los días'}
               </button>
 
               <button
