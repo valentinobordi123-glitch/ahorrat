@@ -11,7 +11,7 @@ import {
   Heart,
 } from 'lucide-react';
 
-export const dynamic = 'force-dynamic';
+
 
 type Promo = {
   id: string;
