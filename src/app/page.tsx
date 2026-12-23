@@ -11,8 +11,6 @@ import {
   Heart,
 } from 'lucide-react';
 
-
-
 type Promo = {
   id: string;
   titulo: string;
@@ -37,7 +35,7 @@ export default function Home() {
   const [diaHoy, setDiaHoy] = useState<string>('');
   const [soloHoy, setSoloHoy] = useState(true);
   const [soloFavoritos, setSoloFavoritos] = useState(false);
-  const [bancoSeleccionado, setBancoSeleccionado] = useState('Todos');
+  const [comercioSeleccionado, setComercioSeleccionado] = useState('Todos');
   const [rubroSeleccionado, setRubroSeleccionado] = useState('Todos');
   const [busqueda, setBusqueda] = useState('');
 
@@ -123,8 +121,8 @@ export default function Home() {
     cargarPromos();
   }, []);
 
-  const bancosDisponibles = useMemo(() => {
-    const unicos = Array.from(new Set(promos.map((p) => p.banco_billetera)));
+  const comerciosDisponibles = useMemo(() => {
+    const unicos = Array.from(new Set(promos.map((p) => p.comercio))).sort();
     return ['Todos', ...unicos];
   }, [promos]);
 
@@ -150,8 +148,8 @@ export default function Home() {
       }
 
       if (
-        bancoSeleccionado !== 'Todos' &&
-        promo.banco_billetera !== bancoSeleccionado
+        comercioSeleccionado !== 'Todos' &&
+        promo.comercio !== comercioSeleccionado
       ) {
         return false;
       }
@@ -176,7 +174,7 @@ export default function Home() {
     soloHoy,
     soloFavoritos,
     favoritos,
-    bancoSeleccionado,
+    comercioSeleccionado,
     rubroSeleccionado,
     busqueda,
     diaHoy,
@@ -218,7 +216,7 @@ export default function Home() {
             type="text"
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
-            placeholder="Buscar comercio, promo o billetera..."
+            placeholder="Buscar negocio, promo o billetera..."
             className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
           />
         </div>
@@ -257,7 +255,7 @@ export default function Home() {
 
             {(soloHoy ||
               soloFavoritos ||
-              bancoSeleccionado !== 'Todos' ||
+              comercioSeleccionado !== 'Todos' ||
               rubroSeleccionado !== 'Todos' ||
               busqueda) && (
               <button
@@ -265,7 +263,7 @@ export default function Home() {
                 onClick={() => {
                   setSoloHoy(false);
                   setSoloFavoritos(false);
-                  setBancoSeleccionado('Todos');
+                  setComercioSeleccionado('Todos');
                   setRubroSeleccionado('Todos');
                   setBusqueda('');
                 }}
@@ -279,16 +277,16 @@ export default function Home() {
           <div className="grid grid-cols-2 gap-2">
             <div>
               <label className="block text-[11px] font-semibold text-slate-500 mb-1">
-                Billetera / Banco
+                Negocio / Local
               </label>
               <select
-                value={bancoSeleccionado}
-                onChange={(e) => setBancoSeleccionado(e.target.value)}
+                value={comercioSeleccionado}
+                onChange={(e) => setComercioSeleccionado(e.target.value)}
                 className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
               >
-                {bancosDisponibles.map((banco) => (
-                  <option key={banco} value={banco}>
-                    {banco}
+                {comerciosDisponibles.map((comercio) => (
+                  <option key={comercio} value={comercio}>
+                    {comercio}
                   </option>
                 ))}
               </select>
